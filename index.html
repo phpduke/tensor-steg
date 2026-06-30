@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0" />
     <title>Image Steganography Lab</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23087f8c'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' font-family='Arial' font-weight='800' fill='white'%3ES%3C/text%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="styles.css?v=channel-checkboxes-2" />
+    <link rel="stylesheet" href="styles.css?v=challenge-labels-1" />
   </head>
   <body>
     <div class="app-shell">
@@ -23,10 +23,6 @@
             <span>Story Time</span>
             <small>Strange hiding tricks</small>
           </button>
-          <button class="nav-button" type="button" data-target="tutorial">
-            <span>Tutorial</span>
-            <small>Pixels, RGB, and hiding data</small>
-          </button>
           <button class="nav-button" type="button" data-target="png-lab">
             <span>PNG vs JPEG</span>
             <small>Inspect image data</small>
@@ -36,16 +32,12 @@
             <small>Compare color values</small>
           </button>
           <button class="nav-button" type="button" data-target="detective-kit">
-            <span>Detective Kit</span>
+            <span>Detective SpyKit</span>
             <small>Inspect and reveal artifacts</small>
           </button>
           <button class="nav-button" type="button" data-target="archive-trials">
-            <span>Archive Trials</span>
-            <small>Four CTF-style mysteries</small>
-          </button>
-          <button class="nav-button" type="button" data-target="links">
-            <span>Links</span>
-            <small>Learn more</small>
+            <span>Hacking Challenges</span>
+            <small>Solve Mysteries</small>
           </button>
         </nav>
 
@@ -168,39 +160,6 @@
               </div>
             </div>
           </section>
-        </section>
-
-        <section class="view" data-view="tutorial" aria-labelledby="tutorial-title">
-          <div class="section-heading">
-            <p class="small-label">Tutorial</p>
-            <h2 id="tutorial-title">Three ideas to learn first</h2>
-          </div>
-          <div class="lesson-grid">
-            <article class="lesson-card">
-              <span class="card-icon" aria-hidden="true">1</span>
-              <h3>Images are grids of pixels</h3>
-              <p>
-                Each pixel is a tiny square. The computer stores numbers for the
-                color of every pixel.
-              </p>
-            </article>
-            <article class="lesson-card">
-              <span class="card-icon" aria-hidden="true">2</span>
-              <h3>RGB values make color</h3>
-              <p>
-                Red, green, and blue channels usually use values from 0 to 255.
-                Alpha controls transparency.
-              </p>
-            </article>
-            <article class="lesson-card">
-              <span class="card-icon" aria-hidden="true">3</span>
-              <h3>Small changes can be hidden</h3>
-              <p>
-                Changing a color value by 1 often looks the same to our eyes, but
-                the number has changed.
-              </p>
-            </article>
-          </div>
         </section>
 
         <section class="view" data-view="rgb-lab" aria-labelledby="rgb-lab-title">
@@ -407,8 +366,8 @@
           <article class="lab kit-surface">
             <div class="lab-title-row">
               <div>
-                <p class="small-label">Stego Detective Kit</p>
-                <h2 id="kit-title">The Lantern Kit</h2>
+                <p class="small-label">Stego Tools</p>
+                <h2 id="kit-title">Detective SpyKit</h2>
               </div>
               <span class="status-pill">Live tools</span>
             </div>
@@ -536,20 +495,20 @@
           <article class="lab">
             <div class="lab-title-row">
               <div>
-                <p class="small-label">Archive Trials</p>
-                <h2 id="trials-title">Four Hidden Archives</h2>
+                <p class="small-label">Hacking Challenges</p>
+                <h2 id="trials-title">Solve Mysteries</h2>
               </div>
               <span class="status-pill">CTF mode</span>
             </div>
 
             <p class="lab-intro">
-              Use the Lantern Kit to solve each artifact. Find the flag, submit it,
+              Use the Detective SpyKit to solve each artifact. Find the flag, submit it,
               and unlock the next little mystery.
             </p>
 
             <div class="trial-progress-card" aria-live="polite">
-              <strong>Archive progress</strong>
-              <span id="progressSummary">0 of 3 stages completed</span>
+              <strong>Challenge progress</strong>
+              <span id="progressSummary">0 of 4 stages completed</span>
               <div class="progress-track"><span id="progressBar"></span></div>
               <small>Screenshot this card after solving.</small>
             </div>
@@ -561,7 +520,7 @@
                   <p class="small-label">Puzzle #1</p>
                   <h3>The Librarian's Note</h3>
                   <p>The picture is quiet, but its margins are not.</p>
-                  <a class="button primary select-puzzle" href="index.html?v=channel-checkboxes-2&amp;artifact=assets%2Ftrial-librarian-note.png&amp;name=The%20Librarian%27s%20Note#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #1</a>
+                  <a class="button primary select-puzzle" href="index.html?v=challenge-labels-1&amp;artifact=assets%2Ftrial-librarian-note.png&amp;name=The%20Librarian%27s%20Note#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #1</a>
                   <label class="field-label" for="trialOneFlag">Submit flag</label>
                   <input id="trialOneFlag" class="flag-input" type="text" placeholder="flag{...}" />
                   <button class="button primary check-flag" type="button">Check flag</button>
@@ -575,7 +534,7 @@
                   <p class="small-label">Puzzle #2</p>
                   <h3>The Red Lantern</h3>
                   <p>A lantern hangs in the archive. It glows only for the right color.</p>
-                  <a class="button primary select-puzzle" href="index.html?v=channel-checkboxes-2&amp;artifact=assets%2Ftrial-red-lantern.png&amp;name=The%20Red%20Lantern#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #2</a>
+                  <a class="button primary select-puzzle" href="index.html?v=challenge-labels-1&amp;artifact=assets%2Ftrial-red-lantern.png&amp;name=The%20Red%20Lantern#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #2</a>
                   <label class="field-label" for="trialTwoFlag">Submit flag</label>
                   <input id="trialTwoFlag" class="flag-input" type="text" placeholder="flag{...}" />
                   <button class="button primary check-flag" type="button">Check flag</button>
@@ -589,7 +548,7 @@
                   <p class="small-label">Puzzle #3</p>
                   <h3>The Three-Color Door</h3>
                   <p>The red gem speaks first. The blue gem answers. The green gem keeps interrupting.</p>
-                  <a class="button primary select-puzzle" href="index.html?v=channel-checkboxes-2&amp;artifact=assets%2Ftrial-three-color-door.png%3Fv%3Dred-blue-1&amp;name=The%20Three-Color%20Door#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #3</a>
+                  <a class="button primary select-puzzle" href="index.html?v=challenge-labels-1&amp;artifact=assets%2Ftrial-three-color-door.png%3Fv%3Dred-blue-1&amp;name=The%20Three-Color%20Door#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #3</a>
                   <label class="field-label" for="trialThreeFlag">Submit flag</label>
                   <input id="trialThreeFlag" class="flag-input" type="text" placeholder="flag{...}" />
                   <button class="button primary check-flag" type="button">Check flag</button>
@@ -603,7 +562,7 @@
                   <p class="small-label">Puzzle #4</p>
                   <h3>Microsoft Puzzle</h3>
                   <p>The wall is too large to trust at normal size. Search the dust near the lower-right stones.</p>
-                  <a class="button primary select-puzzle" href="index.html?v=channel-checkboxes-2&amp;artifact=assets%2Ftrial-microsoft-puzzle.png&amp;name=Microsoft%20Puzzle#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #4</a>
+                  <a class="button primary select-puzzle" href="index.html?v=challenge-labels-1&amp;artifact=assets%2Ftrial-microsoft-puzzle.png&amp;name=Microsoft%20Puzzle#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #4</a>
                   <label class="field-label" for="trialFourFlag">Submit flag</label>
                   <input id="trialFourFlag" class="flag-input" type="text" placeholder="flag{...}" />
                   <button class="button primary check-flag" type="button">Check flag</button>
@@ -614,21 +573,9 @@
           </article>
         </section>
 
-        <section class="view" data-view="links" aria-labelledby="links-title">
-          <div class="section-heading">
-            <p class="small-label">Links</p>
-            <h2 id="links-title">Helpful places to learn more</h2>
-          </div>
-          <div class="link-list">
-            <a href="https://www.w3schools.com/colors/colors_rgb.asp" target="_blank" rel="noreferrer">RGB color values</a>
-            <a href="https://developer.mozilla.org/en-US/docs/Web/Media/Formats/Image_types" target="_blank" rel="noreferrer">Common image formats</a>
-            <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/canvas" target="_blank" rel="noreferrer">HTML canvas basics</a>
-            <a href="https://en.wikipedia.org/wiki/Steganography" target="_blank" rel="noreferrer">Steganography overview</a>
-          </div>
-        </section>
       </main>
     </div>
 
-    <script src="script.js?v=channel-checkboxes-2"></script>
+    <script src="script.js?v=challenge-labels-1"></script>
   </body>
 </html>
