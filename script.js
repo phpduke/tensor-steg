@@ -705,11 +705,16 @@ function renderKitPanels() {
   const artifactName = $("#kitArtifactName");
   const kitFacts = $("#kitFacts");
   const kitMetadata = $("#kitMetadataList");
+  const kitPreview = $("#kitPreviewImage");
   if (!artifactName || !kitFacts || !kitMetadata || !imageState.image) return;
 
   const facts = getImageFormatFacts();
   const totalPixels = imageState.image.naturalWidth * imageState.image.naturalHeight;
   artifactName.textContent = imageState.imageName;
+  if (kitPreview) {
+    kitPreview.src = imageState.image.src;
+    kitPreview.alt = `${imageState.imageName} preview`;
+  }
   kitFacts.innerHTML = `
     <div><dt>Name</dt><dd>${imageState.imageName}</dd></div>
     <div><dt>Format</dt><dd>${facts.format}</dd></div>
@@ -1267,6 +1272,7 @@ function setupKit() {
 
   kitInput.addEventListener("change", async (event) => {
     await loadSelectedFile(event.target.files?.[0]);
+    kitInput.value = "";
   });
 
   const kitDropZone = $("#kitDropZone");
@@ -1279,6 +1285,25 @@ function setupKit() {
     event.preventDefault();
     kitDropZone.classList.remove("drag-over");
     await loadSelectedFile(event.dataTransfer.files?.[0]);
+  });
+
+  $("#clearKitUpload").addEventListener("click", async () => {
+    await resetToSample();
+    const params = new URLSearchParams(window.location.search);
+    params.delete("artifact");
+    params.delete("name");
+    const nextSearch = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash || "#detective-kit"}`,
+    );
+    $("#scannerOutput").textContent = "No scan yet.";
+    $("#encoderStatus").textContent = "No encoded image yet.";
+    $("#encoderStatus").className = "upload-status";
+    const link = $("#downloadStegoLink");
+    link.href = "#";
+    link.classList.add("disabled-link");
   });
 
   $("#kitCanvas").addEventListener("mousemove", updateKitPixelReadout);
