@@ -1083,6 +1083,39 @@ dd {
   padding: 8px;
 }
 
+.channel-checks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.channel-checks legend {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 900;
+}
+
+.channel-checks label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 900;
+}
+
+.channel-checks input {
+  accent-color: var(--teal);
+}
+
 .pixel-readout {
   display: grid;
   grid-template-columns: 58px 1fr;

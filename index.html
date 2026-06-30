@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0" />
     <title>Image Steganography Lab</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23087f8c'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' font-family='Arial' font-weight='800' fill='white'%3ES%3C/text%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="styles.css?v=kit-upload-preview-1" />
+    <link rel="stylesheet" href="styles.css?v=channel-checkboxes-2" />
   </head>
   <body>
     <div class="app-shell">
@@ -41,7 +41,7 @@
           </button>
           <button class="nav-button" type="button" data-target="archive-trials">
             <span>Archive Trials</span>
-            <small>Three CTF-style mysteries</small>
+            <small>Four CTF-style mysteries</small>
           </button>
           <button class="nav-button" type="button" data-target="links">
             <span>Links</span>
@@ -501,15 +501,12 @@
                   <p class="small-label">Tool 4</p>
                   <h3 id="scanner-title">Whisper Scanner</h3>
                 </div>
-                <label class="quality-control" for="scannerMode">
-                  Listen through
-                  <select id="scannerMode">
-                    <option value="red">Red</option>
-                    <option value="green">Green</option>
-                    <option value="blue">Blue</option>
-                    <option value="rgb" selected>RGB together</option>
-                  </select>
-                </label>
+                <fieldset class="channel-checks" id="scannerChannels">
+                  <legend>Listen through</legend>
+                  <label><input type="checkbox" value="red" checked /> Red</label>
+                  <label><input type="checkbox" value="green" /> Green</label>
+                  <label><input type="checkbox" value="blue" /> Blue</label>
+                </fieldset>
                 <button class="button primary full-button" type="button" id="scanButton">Scan for whisper</button>
                 <pre id="scannerOutput" class="tool-output">No scan yet.</pre>
               </section>
@@ -521,15 +518,12 @@
                 </div>
                 <label class="field-label" for="secretMessageInput">Message to hide</label>
                 <textarea id="secretMessageInput" rows="4" maxlength="160">demo{you_found_me}</textarea>
-                <label class="quality-control" for="encoderMode">
-                  Hide inside
-                  <select id="encoderMode">
-                    <option value="red">Red</option>
-                    <option value="green">Green</option>
-                    <option value="blue">Blue</option>
-                    <option value="rgb" selected>RGB together</option>
-                  </select>
-                </label>
+                <fieldset class="channel-checks" id="encoderChannels">
+                  <legend>Hide inside</legend>
+                  <label><input type="checkbox" value="red" checked /> Red</label>
+                  <label><input type="checkbox" value="green" /> Green</label>
+                  <label><input type="checkbox" value="blue" checked /> Blue</label>
+                </fieldset>
                 <button class="button primary full-button" type="button" id="encodeButton">Hide message</button>
                 <p id="encoderStatus" class="upload-status">No encoded image yet.</p>
                 <a id="downloadStegoLink" class="button secondary full-button disabled-link" href="#" download="stego-artifact.png">Download stego PNG</a>
@@ -567,7 +561,7 @@
                   <p class="small-label">Puzzle #1</p>
                   <h3>The Librarian's Note</h3>
                   <p>The picture is quiet, but its margins are not.</p>
-                  <a class="button primary select-puzzle" href="index.html?v=kit-upload-preview-1&amp;artifact=assets%2Ftrial-librarian-note.png&amp;name=The%20Librarian%27s%20Note#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #1</a>
+                  <a class="button primary select-puzzle" href="index.html?v=channel-checkboxes-2&amp;artifact=assets%2Ftrial-librarian-note.png&amp;name=The%20Librarian%27s%20Note#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #1</a>
                   <label class="field-label" for="trialOneFlag">Submit flag</label>
                   <input id="trialOneFlag" class="flag-input" type="text" placeholder="flag{...}" />
                   <button class="button primary check-flag" type="button">Check flag</button>
@@ -581,7 +575,7 @@
                   <p class="small-label">Puzzle #2</p>
                   <h3>The Red Lantern</h3>
                   <p>A lantern hangs in the archive. It glows only for the right color.</p>
-                  <a class="button primary select-puzzle" href="index.html?v=kit-upload-preview-1&amp;artifact=assets%2Ftrial-red-lantern.png&amp;name=The%20Red%20Lantern#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #2</a>
+                  <a class="button primary select-puzzle" href="index.html?v=channel-checkboxes-2&amp;artifact=assets%2Ftrial-red-lantern.png&amp;name=The%20Red%20Lantern#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #2</a>
                   <label class="field-label" for="trialTwoFlag">Submit flag</label>
                   <input id="trialTwoFlag" class="flag-input" type="text" placeholder="flag{...}" />
                   <button class="button primary check-flag" type="button">Check flag</button>
@@ -589,13 +583,13 @@
                 </div>
               </article>
 
-              <article class="trial-card" data-puzzle-id="puzzle-3" data-flag="flag{all_three_speak}">
-                <img src="assets/trial-three-color-door.png" alt="The Three-Color Door challenge artifact" />
+              <article class="trial-card" data-puzzle-id="puzzle-3-rb" data-flag="flag{red_blue_door}">
+                <img src="assets/trial-three-color-door.png?v=red-blue-1" alt="The Three-Color Door challenge artifact" />
                 <div class="trial-body">
                   <p class="small-label">Puzzle #3</p>
                   <h3>The Three-Color Door</h3>
-                  <p>One gem lies. Two gems mumble. All three speak.</p>
-                  <a class="button primary select-puzzle" href="index.html?v=kit-upload-preview-1&amp;artifact=assets%2Ftrial-three-color-door.png&amp;name=The%20Three-Color%20Door#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #3</a>
+                  <p>The red gem speaks first. The blue gem answers. The green gem keeps interrupting.</p>
+                  <a class="button primary select-puzzle" href="index.html?v=channel-checkboxes-2&amp;artifact=assets%2Ftrial-three-color-door.png%3Fv%3Dred-blue-1&amp;name=The%20Three-Color%20Door#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #3</a>
                   <label class="field-label" for="trialThreeFlag">Submit flag</label>
                   <input id="trialThreeFlag" class="flag-input" type="text" placeholder="flag{...}" />
                   <button class="button primary check-flag" type="button">Check flag</button>
@@ -609,7 +603,7 @@
                   <p class="small-label">Puzzle #4</p>
                   <h3>Microsoft Puzzle</h3>
                   <p>The wall is too large to trust at normal size. Search the dust near the lower-right stones.</p>
-                  <a class="button primary select-puzzle" href="index.html?v=kit-upload-preview-1&amp;artifact=assets%2Ftrial-microsoft-puzzle.png&amp;name=Microsoft%20Puzzle#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #4</a>
+                  <a class="button primary select-puzzle" href="index.html?v=channel-checkboxes-2&amp;artifact=assets%2Ftrial-microsoft-puzzle.png&amp;name=Microsoft%20Puzzle#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #4</a>
                   <label class="field-label" for="trialFourFlag">Submit flag</label>
                   <input id="trialFourFlag" class="flag-input" type="text" placeholder="flag{...}" />
                   <button class="button primary check-flag" type="button">Check flag</button>
@@ -635,6 +629,6 @@
       </main>
     </div>
 
-    <script src="script.js?v=kit-upload-preview-1"></script>
+    <script src="script.js?v=channel-checkboxes-2"></script>
   </body>
 </html>

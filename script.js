@@ -1049,11 +1049,18 @@ function setupColorTool() {
   syncChannel("red", 120);
 }
 
-function getChannelIndexes(mode) {
-  if (mode === "red") return [0];
-  if (mode === "green") return [1];
-  if (mode === "blue") return [2];
-  return [0, 1, 2];
+function getChannelIndexes(channelsToUse) {
+  const selected = Array.isArray(channelsToUse) ? channelsToUse : [channelsToUse];
+  const channelMap = { red: 0, green: 1, blue: 2 };
+  return selected.map((channel) => channelMap[channel]).filter((index) => index !== undefined);
+}
+
+function getCheckedChannels(groupSelector) {
+  return $$(`${groupSelector} input:checked`).map((input) => input.value);
+}
+
+function formatChannelNames(channelsToUse) {
+  return channelsToUse.map((channel) => channel[0].toUpperCase() + channel.slice(1)).join(" + ");
 }
 
 function getImageDataFromCurrentImage() {
@@ -1108,6 +1115,9 @@ function readLsbMessage(mode) {
   if (!source) return { ok: false, message: "No artifact loaded." };
 
   const channelsToRead = getChannelIndexes(mode);
+  if (channelsToRead.length === 0) {
+    return { ok: false, message: "Choose at least one color channel first." };
+  }
   const data = source.imageData.data;
   const bits = [];
   for (let index = 0; index < data.length; index += 4) {
@@ -1142,6 +1152,9 @@ function encodeLsbMessage(message, mode) {
   if (!source) return { ok: false, message: "No artifact loaded." };
   const bits = messageToBits(message);
   const channelsToWrite = getChannelIndexes(mode);
+  if (channelsToWrite.length === 0) {
+    return { ok: false, message: "Choose at least one color channel first." };
+  }
   const data = source.imageData.data;
   const capacity = Math.floor((data.length / 4) * channelsToWrite.length);
   if (bits.length > capacity) {
@@ -1315,16 +1328,18 @@ function setupKit() {
     });
   });
   $("#scanButton").addEventListener("click", () => {
-    const mode = $("#scannerMode").value;
-    const result = readLsbMessage(mode);
+    const channelsToUse = getCheckedChannels("#scannerChannels");
+    const channelLabel = channelsToUse.length > 0 ? formatChannelNames(channelsToUse) : "nothing";
+    const result = readLsbMessage(channelsToUse);
     $("#scannerOutput").textContent = result.ok
-      ? `Listening through ${mode}...\nMessage found:\n${result.message}`
-      : `Listening through ${mode}...\n${result.message}`;
+      ? `Listening through ${channelLabel}...\nMessage found:\n${result.message}`
+      : `Listening through ${channelLabel}...\n${result.message}`;
   });
 
   $("#encodeButton").addEventListener("click", () => {
     const message = $("#secretMessageInput").value.trim();
-    const mode = $("#encoderMode").value;
+    const channelsToUse = getCheckedChannels("#encoderChannels");
+    const channelLabel = channelsToUse.length > 0 ? formatChannelNames(channelsToUse) : "nothing";
     const link = $("#downloadStegoLink");
     if (!message) {
       $("#encoderStatus").textContent = "Type a message first.";
@@ -1332,7 +1347,7 @@ function setupKit() {
       return;
     }
 
-    const result = encodeLsbMessage(message, mode);
+    const result = encodeLsbMessage(message, channelsToUse);
     if (!result.ok) {
       $("#encoderStatus").textContent = result.message;
       $("#encoderStatus").className = "upload-status error";
@@ -1343,7 +1358,7 @@ function setupKit() {
       const url = URL.createObjectURL(blob);
       link.href = url;
       link.classList.remove("disabled-link");
-      $("#encoderStatus").textContent = `Hidden message ready. Changed ${result.changed.toLocaleString()} color values.`;
+      $("#encoderStatus").textContent = `Hidden message ready in ${channelLabel}. Changed ${result.changed.toLocaleString()} color values.`;
       $("#encoderStatus").className = "upload-status success";
     }, "image/png");
   });
