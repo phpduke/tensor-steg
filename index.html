@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0" />
     <title>Image Steganography Lab</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23087f8c'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' font-family='Arial' font-weight='800' fill='white'%3ES%3C/text%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="styles.css?v=story-time-1" />
+    <link rel="stylesheet" href="styles.css?v=kit-puzzle-tab-2" />
   </head>
   <body>
     <div class="app-shell">
@@ -34,6 +34,14 @@
           <button class="nav-button" type="button" data-target="rgb-lab">
             <span>RGB + Alpha</span>
             <small>Compare color values</small>
+          </button>
+          <button class="nav-button" type="button" data-target="detective-kit">
+            <span>Detective Kit</span>
+            <small>Inspect and reveal artifacts</small>
+          </button>
+          <button class="nav-button" type="button" data-target="archive-trials">
+            <span>Archive Trials</span>
+            <small>Three CTF-style mysteries</small>
           </button>
           <button class="nav-button" type="button" data-target="links">
             <span>Links</span>
@@ -125,10 +133,9 @@
               <h2 id="roman-story-title">The Shaved Messenger Trick</h2>
               <p>
                 A brutal old courier trick was to shave a slave messenger,
-                tattoo a message on the forehead, wait for hair to grow forward
-                and hide it, then send the person across enemy lines. At the
-                other end, the hair was lifted or trimmed back to read the
-                hidden message.
+                tattoo a message on the scalp, wait for hair to grow back and
+                hide it, then send the person across enemy lines. At the other
+                end, the scalp was shaved again to read the hidden message.
               </p>
               <p>
                 It is slow and cruel, but it shows the core idea clearly: hide
@@ -142,7 +149,7 @@
                   class="carousel-image"
                   id="romanCarouselImage"
                   src="assets/roman-message-shave.png"
-                  alt="Roman messenger with hair being cut short before a hidden message is added"
+                  alt="Roman messenger with scalp being shaved before a hidden message is added"
                 />
               </div>
               <div class="carousel-meta">
@@ -396,6 +403,217 @@
           </article>
         </section>
 
+        <section class="view" data-view="detective-kit" aria-labelledby="kit-title">
+          <article class="lab kit-surface">
+            <div class="lab-title-row">
+              <div>
+                <p class="small-label">Stego Detective Kit</p>
+                <h2 id="kit-title">The Lantern Kit</h2>
+              </div>
+              <span class="status-pill">Live tools</span>
+            </div>
+
+            <p class="lab-intro">
+              Load one artifact, then inspect its notes, pixels, and hidden whispers.
+              The same image is shared across every tool in this kit.
+            </p>
+
+            <div class="kit-upload-panel">
+              <div>
+                <h3>Current artifact</h3>
+                <p id="kitArtifactName">Using the sample image.</p>
+              </div>
+              <label class="drop-zone compact-drop" for="kitImageUpload" id="kitDropZone">
+                <span>Choose artifact</span>
+                <small>PNG is best for hidden pixel messages</small>
+              </label>
+              <input id="kitImageUpload" class="file-input" type="file" accept="image/*,.png,.jpg,.jpeg,.jfif,.webp,.gif,.bmp" />
+              <p id="kitUploadStatus" class="upload-status">Ready for an artifact.</p>
+            </div>
+
+            <div class="kit-grid">
+              <section class="kit-card" aria-labelledby="artifact-inspector-title">
+                <div class="tool-heading">
+                  <p class="small-label">Tool 1</p>
+                  <h3 id="artifact-inspector-title">Artifact Inspector</h3>
+                </div>
+                <dl id="kitFacts" class="fact-list"></dl>
+              </section>
+
+              <section class="kit-card" aria-labelledby="margin-notes-title">
+                <div class="tool-heading">
+                  <p class="small-label">Tool 2</p>
+                  <h3 id="margin-notes-title">Margin Notes</h3>
+                </div>
+                <ul id="kitMetadataList" class="metadata-list"></ul>
+              </section>
+
+              <section class="kit-card wide-card" aria-labelledby="pixel-lens-title">
+                <div class="tool-heading">
+                  <p class="small-label">Tool 3</p>
+                  <h3 id="pixel-lens-title">Pixel Lens</h3>
+                </div>
+                <div class="lens-controls">
+                  <label class="quality-control" for="kitZoomSelect">
+                    Zoom
+                    <select id="kitZoomSelect">
+                      <option value="8">8x</option>
+                      <option value="12" selected>12x</option>
+                      <option value="16">16x</option>
+                      <option value="24">24x</option>
+                    </select>
+                  </label>
+                  <label class="quality-control" for="kitLensSize">
+                    Area
+                    <select id="kitLensSize">
+                      <option value="9">9 x 9 pixels</option>
+                      <option value="17" selected>17 x 17 pixels</option>
+                      <option value="25">25 x 25 pixels</option>
+                      <option value="35">35 x 35 pixels</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="kit-canvas-layout">
+                  <canvas id="kitCanvas" width="520" height="320" aria-label="Artifact pixel lens"></canvas>
+                  <div class="lens-readout">
+                    <canvas id="kitZoomCanvas" width="204" height="204" aria-label="Zoomed source pixel group"></canvas>
+                    <div id="kitPixelSwatch" class="pixel-swatch"></div>
+                    <dl class="value-list">
+                      <div><dt>X</dt><dd id="kitPixelX">0</dd></div>
+                      <div><dt>Y</dt><dd id="kitPixelY">0</dd></div>
+                      <div><dt>Red</dt><dd id="kitPixelR">0</dd></div>
+                      <div><dt>Green</dt><dd id="kitPixelG">0</dd></div>
+                      <div><dt>Blue</dt><dd id="kitPixelB">0</dd></div>
+                      <div><dt>Whisper</dt><dd id="kitPixelBits">000</dd></div>
+                    </dl>
+                  </div>
+                </div>
+              </section>
+
+              <section class="kit-card" aria-labelledby="scanner-title">
+                <div class="tool-heading">
+                  <p class="small-label">Tool 4</p>
+                  <h3 id="scanner-title">Whisper Scanner</h3>
+                </div>
+                <label class="quality-control" for="scannerMode">
+                  Listen through
+                  <select id="scannerMode">
+                    <option value="red">Red</option>
+                    <option value="green">Green</option>
+                    <option value="blue">Blue</option>
+                    <option value="rgb" selected>RGB together</option>
+                  </select>
+                </label>
+                <button class="button primary full-button" type="button" id="scanButton">Scan for whisper</button>
+                <pre id="scannerOutput" class="tool-output">No scan yet.</pre>
+              </section>
+
+              <section class="kit-card" aria-labelledby="secret-ink-title">
+                <div class="tool-heading">
+                  <p class="small-label">Tool 5</p>
+                  <h3 id="secret-ink-title">Secret Ink</h3>
+                </div>
+                <label class="field-label" for="secretMessageInput">Message to hide</label>
+                <textarea id="secretMessageInput" rows="4" maxlength="160">demo{you_found_me}</textarea>
+                <label class="quality-control" for="encoderMode">
+                  Hide inside
+                  <select id="encoderMode">
+                    <option value="red">Red</option>
+                    <option value="green">Green</option>
+                    <option value="blue">Blue</option>
+                    <option value="rgb" selected>RGB together</option>
+                  </select>
+                </label>
+                <button class="button primary full-button" type="button" id="encodeButton">Hide message</button>
+                <p id="encoderStatus" class="upload-status">No encoded image yet.</p>
+                <a id="downloadStegoLink" class="button secondary full-button disabled-link" href="#" download="stego-artifact.png">Download stego PNG</a>
+              </section>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" data-view="archive-trials" aria-labelledby="trials-title">
+          <article class="lab">
+            <div class="lab-title-row">
+              <div>
+                <p class="small-label">Archive Trials</p>
+                <h2 id="trials-title">Four Hidden Archives</h2>
+              </div>
+              <span class="status-pill">CTF mode</span>
+            </div>
+
+            <p class="lab-intro">
+              Use the Lantern Kit to solve each artifact. Find the flag, submit it,
+              and unlock the next little mystery.
+            </p>
+
+            <div class="trial-progress-card" aria-live="polite">
+              <strong>Archive progress</strong>
+              <span id="progressSummary">0 of 3 stages completed</span>
+              <div class="progress-track"><span id="progressBar"></span></div>
+              <small>Screenshot this card after solving.</small>
+            </div>
+
+            <div class="trial-grid">
+              <article class="trial-card" data-puzzle-id="puzzle-1" data-flag="flag{margin_reader}">
+                <img src="assets/trial-librarian-note.png" alt="The Librarian's Note challenge artifact" />
+                <div class="trial-body">
+                  <p class="small-label">Puzzle #1</p>
+                  <h3>The Librarian's Note</h3>
+                  <p>The picture is quiet, but its margins are not.</p>
+                  <a class="button primary select-puzzle" href="index.html?v=kit-puzzle-tab-2&amp;artifact=assets%2Ftrial-librarian-note.png&amp;name=The%20Librarian%27s%20Note#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #1</a>
+                  <label class="field-label" for="trialOneFlag">Submit flag</label>
+                  <input id="trialOneFlag" class="flag-input" type="text" placeholder="flag{...}" />
+                  <button class="button primary check-flag" type="button">Check flag</button>
+                  <p class="trial-result">Awaiting answer.</p>
+                </div>
+              </article>
+
+              <article class="trial-card" data-puzzle-id="puzzle-2" data-flag="flag{red_lantern}">
+                <img src="assets/trial-red-lantern.png" alt="The Red Lantern challenge artifact" />
+                <div class="trial-body">
+                  <p class="small-label">Puzzle #2</p>
+                  <h3>The Red Lantern</h3>
+                  <p>A lantern hangs in the archive. It glows only for the right color.</p>
+                  <a class="button primary select-puzzle" href="index.html?v=kit-puzzle-tab-2&amp;artifact=assets%2Ftrial-red-lantern.png&amp;name=The%20Red%20Lantern#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #2</a>
+                  <label class="field-label" for="trialTwoFlag">Submit flag</label>
+                  <input id="trialTwoFlag" class="flag-input" type="text" placeholder="flag{...}" />
+                  <button class="button primary check-flag" type="button">Check flag</button>
+                  <p class="trial-result">Awaiting answer.</p>
+                </div>
+              </article>
+
+              <article class="trial-card" data-puzzle-id="puzzle-3" data-flag="flag{all_three_speak}">
+                <img src="assets/trial-three-color-door.png" alt="The Three-Color Door challenge artifact" />
+                <div class="trial-body">
+                  <p class="small-label">Puzzle #3</p>
+                  <h3>The Three-Color Door</h3>
+                  <p>One gem lies. Two gems mumble. All three speak.</p>
+                  <a class="button primary select-puzzle" href="index.html?v=kit-puzzle-tab-2&amp;artifact=assets%2Ftrial-three-color-door.png&amp;name=The%20Three-Color%20Door#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #3</a>
+                  <label class="field-label" for="trialThreeFlag">Submit flag</label>
+                  <input id="trialThreeFlag" class="flag-input" type="text" placeholder="flag{...}" />
+                  <button class="button primary check-flag" type="button">Check flag</button>
+                  <p class="trial-result">Awaiting answer.</p>
+                </div>
+              </article>
+
+              <article class="trial-card" data-puzzle-id="puzzle-4" data-flag="flag{small_print}">
+                <img src="assets/trial-microsoft-puzzle.png" alt="Microsoft Puzzle challenge artifact" />
+                <div class="trial-body">
+                  <p class="small-label">Puzzle #4</p>
+                  <h3>Microsoft Puzzle</h3>
+                  <p>The wall is too large to trust at normal size. Search the dust near the lower-right stones.</p>
+                  <a class="button primary select-puzzle" href="index.html?v=kit-puzzle-tab-2&amp;artifact=assets%2Ftrial-microsoft-puzzle.png&amp;name=Microsoft%20Puzzle#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #4</a>
+                  <label class="field-label" for="trialFourFlag">Submit flag</label>
+                  <input id="trialFourFlag" class="flag-input" type="text" placeholder="flag{...}" />
+                  <button class="button primary check-flag" type="button">Check flag</button>
+                  <p class="trial-result">Awaiting answer.</p>
+                </div>
+              </article>
+            </div>
+          </article>
+        </section>
+
         <section class="view" data-view="links" aria-labelledby="links-title">
           <div class="section-heading">
             <p class="small-label">Links</p>
@@ -411,6 +629,6 @@
       </main>
     </div>
 
-    <script src="script.js?v=story-time-1"></script>
+    <script src="script.js?v=kit-puzzle-tab-2"></script>
   </body>
 </html>

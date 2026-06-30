@@ -13,6 +13,11 @@ const imageState = {
   imageSize: 0,
   lastModified: "Generated in browser",
   rawBytes: null,
+  sourceCanvas: null,
+  sourceCtx: null,
+  sourceImageData: null,
+  kitLensX: 0,
+  kitLensY: 0,
 };
 
 const lightModes = {
@@ -50,32 +55,38 @@ const romanStorySlides = [
   {
     label: "Shave",
     image: "assets/roman-message-shave.png",
-    alt: "Roman messenger with hair being cut short before a hidden message is added",
-    text: "Make a place where the hidden message can be written.",
+    alt: "Roman messenger with scalp being shaved before a hidden message is added",
+    text: "Shave the hair-bearing scalp so the hidden message has a place to go.",
   },
   {
     label: "Tattoo",
     image: "assets/roman-message-tattoo.png",
-    alt: "Tiny abstract message marks being written across the messenger's forehead",
-    text: "Put the message on the forehead where hair can later cover it.",
+    alt: "Tiny abstract message marks being written on the messenger's shaved scalp",
+    text: "Put the message on the scalp, where hair can later cover it.",
   },
   {
     label: "Hide",
     image: "assets/roman-message-hide.png",
-    alt: "Messenger traveling with grown hair covering the hidden forehead message",
-    text: "Let the hair grow forward so the message disappears in plain sight.",
+    alt: "Messenger traveling with grown hair covering the hidden scalp message",
+    text: "Let the hair grow back so the message disappears in plain sight.",
   },
   {
     label: "Reveal",
     image: "assets/roman-message-reveal.png",
-    alt: "Hair lifted back at the destination to reveal the forehead message",
-    text: "Reverse the cover step to read the message at the destination.",
+    alt: "Scalp shaved again at the destination to reveal the hidden message",
+    text: "Shave again at the destination to read the hidden scalp message.",
   },
 ];
 
 const channels = ["red", "green", "blue", "alpha"];
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+function invalidateSourceCache() {
+  imageState.sourceCanvas = null;
+  imageState.sourceCtx = null;
+  imageState.sourceImageData = null;
+}
 
 function clampByte(value) {
   const number = Number.parseInt(value, 10);
@@ -198,6 +209,7 @@ function canvasToImage(canvas, name = "Class sample image") {
         imageState.imageSize = blob?.size || 0;
         imageState.lastModified = "Generated in browser";
         imageState.rawBytes = null;
+        invalidateSourceCache();
         resolve();
       };
       img.src = canvas.toDataURL("image/png");
@@ -219,6 +231,7 @@ function fileToImage(file) {
         imageState.imageSize = file.size;
         imageState.lastModified = new Date(file.lastModified).toLocaleString();
         imageState.rawBytes = bytes;
+        invalidateSourceCache();
         resolve();
       };
       img.onerror = reject;
@@ -611,10 +624,7 @@ function renderMetadata() {
     return;
   }
 
-  const pngMetadata = parsePngMetadata(imageState.rawBytes);
-  const jpegMetadata = parseJpegMetadata(imageState.rawBytes);
-  const fields = [...pngMetadata.fields, ...jpegMetadata.fields];
-  const blocks = [...pngMetadata.blocks, ...jpegMetadata.blocks];
+  const { fields, blocks } = getParsedMetadata();
 
   if (fields.length === 0 && blocks.length === 0) {
     list.innerHTML = `
@@ -640,18 +650,44 @@ function setUploadStatus(message, type = "") {
   status.className = `upload-status ${type}`.trim();
 }
 
-function fitImageToCanvas(img, canvas) {
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+function setKitUploadStatus(message, type = "") {
+  const status = $("#kitUploadStatus");
+  if (!status) return;
+  status.textContent = message;
+  status.className = `upload-status ${type}`.trim();
+}
+
+function getParsedMetadata() {
+  if (!imageState.rawBytes) return { fields: [], blocks: [] };
+  const pngMetadata = parsePngMetadata(imageState.rawBytes);
+  const jpegMetadata = parseJpegMetadata(imageState.rawBytes);
+  return {
+    fields: [...pngMetadata.fields, ...jpegMetadata.fields],
+    blocks: [...pngMetadata.blocks, ...jpegMetadata.blocks],
+  };
+}
+
+function getFitMetrics(img, canvas) {
   const scale = Math.min(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
   const width = img.naturalWidth * scale;
   const height = img.naturalHeight * scale;
-  const x = (canvas.width - width) / 2;
-  const y = (canvas.height - height) / 2;
+  return {
+    scale,
+    width,
+    height,
+    x: (canvas.width - width) / 2,
+    y: (canvas.height - height) / 2,
+  };
+}
+
+function fitImageToCanvas(img, canvas) {
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const metrics = getFitMetrics(img, canvas);
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(img, x, y, width, height);
+  ctx.drawImage(img, metrics.x, metrics.y, metrics.width, metrics.height);
 }
 
 function drawMainImage() {
@@ -661,6 +697,52 @@ function drawMainImage() {
   renderFacts();
   renderMetadata();
   updateCompression();
+  renderKitPanels();
+  drawKitImage();
+}
+
+function renderKitPanels() {
+  const artifactName = $("#kitArtifactName");
+  const kitFacts = $("#kitFacts");
+  const kitMetadata = $("#kitMetadataList");
+  if (!artifactName || !kitFacts || !kitMetadata || !imageState.image) return;
+
+  const facts = getImageFormatFacts();
+  const totalPixels = imageState.image.naturalWidth * imageState.image.naturalHeight;
+  artifactName.textContent = imageState.imageName;
+  kitFacts.innerHTML = `
+    <div><dt>Name</dt><dd>${imageState.imageName}</dd></div>
+    <div><dt>Format</dt><dd>${facts.format}</dd></div>
+    <div><dt>Dimensions</dt><dd>${imageState.image.naturalWidth} x ${imageState.image.naturalHeight}</dd></div>
+    <div><dt>Total pixels</dt><dd>${totalPixels.toLocaleString()}</dd></div>
+    <div><dt>File size</dt><dd>${formatBytes(imageState.imageSize)}</dd></div>
+    <div><dt>Compression</dt><dd>${facts.compression}</dd></div>
+  `;
+
+  const { fields, blocks } = getParsedMetadata();
+  const fieldItems = fields.map((field) => `<li><strong>${field.label}:</strong> ${field.value}</li>`);
+  const blockItems = blocks.slice(0, 8).map((item) => `<li class="metadata-block">${item}</li>`);
+  kitMetadata.innerHTML =
+    fieldItems.length > 0
+      ? [...fieldItems, ...blockItems].join("")
+      : `<li>No readable margin notes found yet.</li>${blockItems.join("")}`;
+}
+
+function drawKitPreview() {
+  const canvas = $("#kitCanvas");
+  if (!canvas || !imageState.image) return;
+  fitImageToCanvas(imageState.image, canvas);
+}
+
+function drawKitImage() {
+  const canvas = $("#kitCanvas");
+  if (!canvas || !imageState.image) return;
+  drawKitPreview();
+  renderKitLensAt(
+    Math.floor(imageState.image.naturalWidth / 2),
+    Math.floor(imageState.image.naturalHeight / 2),
+  );
+  drawKitCursor(imageState.kitLensX, imageState.kitLensY);
 }
 
 function updatePixelReadout(event) {
@@ -769,7 +851,11 @@ function showView(target) {
   activeControl?.scrollIntoView({ block: "nearest", inline: "center" });
 
   if (window.location.hash !== `#${targetView.dataset.view}`) {
-    window.history.replaceState(null, "", `#${targetView.dataset.view}`);
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${window.location.search}#${targetView.dataset.view}`,
+    );
   }
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -883,6 +969,50 @@ async function resetToSample() {
   await canvasToImage(sample);
   drawMainImage();
   setUploadStatus("Using the sample image.", "");
+  setKitUploadStatus("Using the sample image.", "");
+}
+
+async function loadSelectedFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith("image/") && !/\.(png|jpe?g|jfif|webp|gif|bmp)$/i.test(file.name)) {
+    setUploadStatus("That file does not look like a supported image.", "error");
+    setKitUploadStatus("That file does not look like a supported image.", "error");
+    return;
+  }
+
+  try {
+    setUploadStatus(`Loading ${file.name}...`);
+    setKitUploadStatus(`Loading ${file.name}...`);
+    await fileToImage(file);
+    drawMainImage();
+    setUploadStatus(`Loaded ${file.name}.`, "success");
+    setKitUploadStatus(`Loaded ${file.name}.`, "success");
+  } catch (error) {
+    setUploadStatus("This browser could not read that image file.", "error");
+    setKitUploadStatus("This browser could not read that image file.", "error");
+  }
+}
+
+async function loadArtifactFromUrl(url, name) {
+  setKitUploadStatus(`Loading ${name}...`);
+  const response = await fetch(url);
+  const blob = await response.blob();
+  const file = new File([blob], `${name}.png`, { type: "image/png" });
+  await loadSelectedFile(file);
+  showView("detective-kit");
+}
+
+async function loadArtifactFromPageUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const artifact = params.get("artifact");
+  if (!artifact) return;
+
+  try {
+    await loadArtifactFromUrl(artifact, params.get("name") || "Puzzle artifact");
+  } catch {
+    setKitUploadStatus("This puzzle image could not be loaded.", "error");
+    showView("detective-kit");
+  }
 }
 
 function setupColorTool() {
@@ -914,25 +1044,343 @@ function setupColorTool() {
   syncChannel("red", 120);
 }
 
-function setupImageTool() {
-  $("#useSampleButton").addEventListener("click", resetToSample);
-  async function loadSelectedFile(file) {
-    if (!file) return;
-    if (!file.type.startsWith("image/") && !/\.(png|jpe?g|jfif|webp|gif|bmp)$/i.test(file.name)) {
-      setUploadStatus("That file does not look like a supported image.", "error");
-      return;
-    }
+function getChannelIndexes(mode) {
+  if (mode === "red") return [0];
+  if (mode === "green") return [1];
+  if (mode === "blue") return [2];
+  return [0, 1, 2];
+}
 
-    try {
-      setUploadStatus(`Loading ${file.name}...`);
-      await fileToImage(file);
-      drawMainImage();
-      setUploadStatus(`Loaded ${file.name}.`, "success");
-    } catch (error) {
-      setUploadStatus("This browser could not read that image file.", "error");
+function getImageDataFromCurrentImage() {
+  if (!imageState.image) return null;
+  if (imageState.sourceCanvas && imageState.sourceCtx && imageState.sourceImageData) {
+    return {
+      canvas: imageState.sourceCanvas,
+      ctx: imageState.sourceCtx,
+      imageData: imageState.sourceImageData,
+    };
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = imageState.image.naturalWidth;
+  canvas.height = imageState.image.naturalHeight;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(imageState.image, 0, 0);
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  imageState.sourceCanvas = canvas;
+  imageState.sourceCtx = ctx;
+  imageState.sourceImageData = imageData;
+  return {
+    canvas,
+    ctx,
+    imageData,
+  };
+}
+
+function bytesToBits(bytes) {
+  const bits = [];
+  bytes.forEach((byte) => {
+    for (let shift = 7; shift >= 0; shift -= 1) {
+      bits.push((byte >> shift) & 1);
+    }
+  });
+  return bits;
+}
+
+function messageToBits(message) {
+  const body = new TextEncoder().encode(message);
+  const header = new Uint8Array(4);
+  new DataView(header.buffer).setUint32(0, body.length, false);
+  return bytesToBits([...header, ...body]);
+}
+
+function bitsToByte(bits) {
+  return bits.reduce((value, bit) => (value << 1) | bit, 0);
+}
+
+function readLsbMessage(mode) {
+  const source = getImageDataFromCurrentImage();
+  if (!source) return { ok: false, message: "No artifact loaded." };
+
+  const channelsToRead = getChannelIndexes(mode);
+  const data = source.imageData.data;
+  const bits = [];
+  for (let index = 0; index < data.length; index += 4) {
+    channelsToRead.forEach((channel) => bits.push(data[index + channel] & 1));
+  }
+
+  if (bits.length < 32) return { ok: false, message: "This artifact is too small to scan." };
+  const length = bitsToByte(bits.slice(0, 8)) * 16777216
+    + bitsToByte(bits.slice(8, 16)) * 65536
+    + bitsToByte(bits.slice(16, 24)) * 256
+    + bitsToByte(bits.slice(24, 32));
+
+  if (length <= 0 || length > 5000 || bits.length < 32 + length * 8) {
+    return { ok: false, message: "Only static here. Try another color path." };
+  }
+
+  const bytes = [];
+  for (let byteIndex = 0; byteIndex < length; byteIndex += 1) {
+    const start = 32 + byteIndex * 8;
+    bytes.push(bitsToByte(bits.slice(start, start + 8)));
+  }
+
+  const text = new TextDecoder().decode(new Uint8Array(bytes)).replace(/\0/g, "").trim();
+  if (!/[ -~]{3,}/.test(text)) {
+    return { ok: false, message: "The whisper is not readable yet. Try another setting." };
+  }
+  return { ok: true, message: text };
+}
+
+function encodeLsbMessage(message, mode) {
+  const source = getImageDataFromCurrentImage();
+  if (!source) return { ok: false, message: "No artifact loaded." };
+  const bits = messageToBits(message);
+  const channelsToWrite = getChannelIndexes(mode);
+  const data = source.imageData.data;
+  const capacity = Math.floor((data.length / 4) * channelsToWrite.length);
+  if (bits.length > capacity) {
+    return { ok: false, message: "This message is too long for the current artifact." };
+  }
+
+  let bitIndex = 0;
+  let changed = 0;
+  for (let index = 0; index < data.length && bitIndex < bits.length; index += 4) {
+    for (const channel of channelsToWrite) {
+      if (bitIndex >= bits.length) break;
+      const valueIndex = index + channel;
+      const target = bits[bitIndex];
+      if ((data[valueIndex] & 1) !== target) {
+        data[valueIndex] = data[valueIndex] < 255 ? data[valueIndex] + 1 : data[valueIndex] - 1;
+        changed += 1;
+      }
+      bitIndex += 1;
     }
   }
 
+  source.ctx.putImageData(source.imageData, 0, 0);
+  return { ok: true, canvas: source.canvas, changed };
+}
+
+function renderKitLensAt(sourceX, sourceY) {
+  const source = getImageDataFromCurrentImage();
+  const zoomCanvas = $("#kitZoomCanvas");
+  if (!source || !zoomCanvas) return;
+
+  const width = source.canvas.width;
+  const height = source.canvas.height;
+  const x = Math.max(0, Math.min(width - 1, sourceX));
+  const y = Math.max(0, Math.min(height - 1, sourceY));
+  imageState.kitLensX = x;
+  imageState.kitLensY = y;
+
+  const zoom = Number.parseInt($("#kitZoomSelect")?.value || "12", 10);
+  const cells = Number.parseInt($("#kitLensSize")?.value || "17", 10);
+  const half = Math.floor(cells / 2);
+  const startX = Math.max(0, Math.min(width - cells, x - half));
+  const startY = Math.max(0, Math.min(height - cells, y - half));
+  const data = source.ctx.getImageData(startX, startY, cells, cells).data;
+
+  zoomCanvas.width = cells * zoom;
+  zoomCanvas.height = cells * zoom;
+  const zoomCtx = zoomCanvas.getContext("2d", { willReadFrequently: true });
+  zoomCtx.imageSmoothingEnabled = false;
+  zoomCtx.fillStyle = "#ffffff";
+  zoomCtx.fillRect(0, 0, zoomCanvas.width, zoomCanvas.height);
+
+  for (let row = 0; row < cells; row += 1) {
+    for (let col = 0; col < cells; col += 1) {
+      const index = (row * cells + col) * 4;
+      zoomCtx.fillStyle = `rgba(${data[index]}, ${data[index + 1]}, ${data[index + 2]}, ${data[index + 3] / 255})`;
+      zoomCtx.fillRect(col * zoom, row * zoom, zoom, zoom);
+      zoomCtx.strokeStyle = "rgba(16, 32, 43, 0.2)";
+      zoomCtx.strokeRect(col * zoom, row * zoom, zoom, zoom);
+    }
+  }
+
+  const centerCol = x - startX;
+  const centerRow = y - startY;
+  zoomCtx.strokeStyle = "#ffd166";
+  zoomCtx.lineWidth = 2;
+  zoomCtx.strokeRect(centerCol * zoom, centerRow * zoom, zoom, zoom);
+  zoomCtx.lineWidth = 1;
+
+  const centerIndex = (y * width + x) * 4;
+  const dataAll = source.imageData.data;
+  const red = dataAll[centerIndex];
+  const green = dataAll[centerIndex + 1];
+  const blue = dataAll[centerIndex + 2];
+  const alpha = dataAll[centerIndex + 3];
+  $("#kitPixelX").textContent = x;
+  $("#kitPixelY").textContent = y;
+  $("#kitPixelR").textContent = red;
+  $("#kitPixelG").textContent = green;
+  $("#kitPixelB").textContent = blue;
+  $("#kitPixelBits").textContent = `${red & 1}${green & 1}${blue & 1}`;
+  $("#kitPixelSwatch").style.background = `rgba(${red}, ${green}, ${blue}, ${alpha / 255})`;
+}
+
+function drawKitCursor(sourceX, sourceY) {
+  const canvas = $("#kitCanvas");
+  if (!canvas || !imageState.image) return;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const metrics = getFitMetrics(imageState.image, canvas);
+  const x = metrics.x + sourceX * metrics.scale;
+  const y = metrics.y + sourceY * metrics.scale;
+  ctx.strokeStyle = "#ffd166";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x - 8, y);
+  ctx.lineTo(x + 8, y);
+  ctx.moveTo(x, y - 8);
+  ctx.lineTo(x, y + 8);
+  ctx.stroke();
+  ctx.lineWidth = 1;
+}
+
+function updateKitPixelReadout(event) {
+  const canvas = $("#kitCanvas");
+  if (!canvas || !imageState.image) return;
+  const rect = canvas.getBoundingClientRect();
+  const canvasX = ((event.clientX - rect.left) / rect.width) * canvas.width;
+  const canvasY = ((event.clientY - rect.top) / rect.height) * canvas.height;
+  const metrics = getFitMetrics(imageState.image, canvas);
+  if (
+    canvasX < metrics.x ||
+    canvasY < metrics.y ||
+    canvasX > metrics.x + metrics.width ||
+    canvasY > metrics.y + metrics.height
+  ) {
+    return;
+  }
+
+  const sourceX = Math.floor((canvasX - metrics.x) / metrics.scale);
+  const sourceY = Math.floor((canvasY - metrics.y) / metrics.scale);
+  drawKitPreview();
+  renderKitLensAt(sourceX, sourceY);
+  drawKitCursor(imageState.kitLensX, imageState.kitLensY);
+}
+
+function setupKit() {
+  const kitInput = $("#kitImageUpload");
+  if (!kitInput) return;
+
+  kitInput.addEventListener("change", async (event) => {
+    await loadSelectedFile(event.target.files?.[0]);
+  });
+
+  const kitDropZone = $("#kitDropZone");
+  kitDropZone.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    kitDropZone.classList.add("drag-over");
+  });
+  kitDropZone.addEventListener("dragleave", () => kitDropZone.classList.remove("drag-over"));
+  kitDropZone.addEventListener("drop", async (event) => {
+    event.preventDefault();
+    kitDropZone.classList.remove("drag-over");
+    await loadSelectedFile(event.dataTransfer.files?.[0]);
+  });
+
+  $("#kitCanvas").addEventListener("mousemove", updateKitPixelReadout);
+  ["kitZoomSelect", "kitLensSize"].forEach((id) => {
+    $(`#${id}`).addEventListener("change", () => {
+      drawKitPreview();
+      renderKitLensAt(imageState.kitLensX, imageState.kitLensY);
+      drawKitCursor(imageState.kitLensX, imageState.kitLensY);
+    });
+  });
+  $("#scanButton").addEventListener("click", () => {
+    const mode = $("#scannerMode").value;
+    const result = readLsbMessage(mode);
+    $("#scannerOutput").textContent = result.ok
+      ? `Listening through ${mode}...\nMessage found:\n${result.message}`
+      : `Listening through ${mode}...\n${result.message}`;
+  });
+
+  $("#encodeButton").addEventListener("click", () => {
+    const message = $("#secretMessageInput").value.trim();
+    const mode = $("#encoderMode").value;
+    const link = $("#downloadStegoLink");
+    if (!message) {
+      $("#encoderStatus").textContent = "Type a message first.";
+      $("#encoderStatus").className = "upload-status error";
+      return;
+    }
+
+    const result = encodeLsbMessage(message, mode);
+    if (!result.ok) {
+      $("#encoderStatus").textContent = result.message;
+      $("#encoderStatus").className = "upload-status error";
+      return;
+    }
+
+    result.canvas.toBlob((blob) => {
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.classList.remove("disabled-link");
+      $("#encoderStatus").textContent = `Hidden message ready. Changed ${result.changed.toLocaleString()} color values.`;
+      $("#encoderStatus").className = "upload-status success";
+    }, "image/png");
+  });
+}
+
+function setupTrials() {
+  const storageKey = "stegoArchiveProgress";
+
+  function getProgress() {
+    try {
+      return JSON.parse(localStorage.getItem(storageKey)) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveProgress(progress) {
+    localStorage.setItem(storageKey, JSON.stringify(progress));
+  }
+
+  function renderProgress() {
+    const progress = getProgress();
+    const cards = $$(".trial-card");
+    const solvedCount = cards.filter((card) => Boolean(progress[card.dataset.puzzleId])).length;
+    const summary = $("#progressSummary");
+    const bar = $("#progressBar");
+    if (summary) summary.textContent = `${solvedCount} of ${cards.length} stages completed`;
+    if (bar) bar.style.width = `${cards.length ? (solvedCount / cards.length) * 100 : 0}%`;
+
+    cards.forEach((card) => {
+      const solved = Boolean(progress[card.dataset.puzzleId]);
+      card.classList.toggle("solved", solved);
+      const result = card.querySelector(".trial-result");
+      if (solved && result && result.textContent === "Awaiting answer.") {
+        result.textContent = "Solved. The archive opens.";
+        result.className = "trial-result solved";
+      }
+    });
+  }
+
+  $$(".check-flag").forEach((button) => {
+    button.addEventListener("click", () => {
+      const card = button.closest(".trial-card");
+      const input = card.querySelector(".flag-input");
+      const result = card.querySelector(".trial-result");
+      const isSolved = input.value.trim() === card.dataset.flag;
+      result.textContent = isSolved ? "Solved. The archive opens." : "Not yet. Keep investigating.";
+      result.className = `trial-result ${isSolved ? "solved" : "wrong"}`;
+      if (isSolved) {
+        const progress = getProgress();
+        progress[card.dataset.puzzleId] = true;
+        saveProgress(progress);
+        renderProgress();
+      }
+    });
+  });
+
+  renderProgress();
+}
+
+function setupImageTool() {
+  $("#useSampleButton").addEventListener("click", resetToSample);
   $("#imageUpload").addEventListener("change", async (event) => {
     await loadSelectedFile(event.target.files?.[0]);
   });
@@ -960,6 +1408,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   setupLightDemo();
   setupRomanCarousel();
   setupColorTool();
+  setupKit();
+  setupTrials();
   setupImageTool();
   await resetToSample();
+  await loadArtifactFromPageUrl();
 });

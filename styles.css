@@ -1138,6 +1138,233 @@ dd {
   border-color: #ffe5a3;
 }
 
+.kit-surface {
+  background:
+    linear-gradient(180deg, rgba(217, 246, 251, 0.42), rgba(255, 255, 255, 0.94) 280px),
+    #fff;
+}
+
+.kit-upload-panel,
+.kit-card,
+.trial-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.kit-upload-panel {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(240px, 0.8fr);
+  gap: 14px;
+  align-items: center;
+  margin: 20px 0;
+  padding: 18px;
+}
+
+.kit-upload-panel h3,
+.kit-upload-panel p {
+  margin-bottom: 4px;
+}
+
+.compact-drop {
+  min-height: 72px;
+  margin-bottom: 0;
+}
+
+.kit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.kit-card {
+  padding: 18px;
+}
+
+.wide-card {
+  grid-column: 1 / -1;
+}
+
+.tool-heading h3,
+.tool-heading .small-label {
+  margin-bottom: 6px;
+}
+
+.kit-canvas-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+  gap: 14px;
+  align-items: start;
+}
+
+#kitCanvas,
+#kitZoomCanvas {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+#kitCanvas {
+  cursor: crosshair;
+}
+
+#kitZoomCanvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.lens-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.lens-readout {
+  display: grid;
+  gap: 12px;
+}
+
+.full-button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.field-label {
+  display: block;
+  margin: 12px 0 6px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 900;
+}
+
+textarea,
+.flag-input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  padding: 10px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.tool-output {
+  min-height: 120px;
+  margin: 14px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #10202b;
+  color: #d9f6fb;
+  overflow: auto;
+  padding: 14px;
+  white-space: pre-wrap;
+}
+
+.disabled-link {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.trial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.trial-progress-card {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 30;
+  width: min(260px, calc(100vw - 36px));
+  border: 1px solid rgba(8, 127, 140, 0.28);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow);
+  padding: 14px;
+  pointer-events: none;
+}
+
+.trial-progress-card strong,
+.trial-progress-card span,
+.trial-progress-card small {
+  display: block;
+}
+
+.trial-progress-card span {
+  margin-top: 4px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.trial-progress-card small {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.progress-track {
+  height: 8px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #edf4f6;
+}
+
+.progress-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--teal);
+  transition: width 180ms ease;
+}
+
+.trial-card {
+  overflow: hidden;
+}
+
+.trial-card.solved {
+  border-color: rgba(8, 127, 140, 0.45);
+  box-shadow: 0 0 0 3px rgba(8, 127, 140, 0.1);
+}
+
+.trial-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.trial-body {
+  padding: 16px;
+}
+
+.trial-body .button {
+  margin: 6px 6px 6px 0;
+}
+
+.trial-result {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.trial-result.solved {
+  color: var(--teal-dark);
+}
+
+.trial-result.wrong {
+  color: var(--red);
+}
+
+.select-puzzle {
+  width: 100%;
+}
+
 .link-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1199,6 +1426,10 @@ dd {
   .lesson-grid,
   .info-grid,
   .format-compare,
+  .kit-upload-panel,
+  .kit-grid,
+  .kit-canvas-layout,
+  .trial-grid,
   .link-list {
     grid-template-columns: 1fr;
   }
@@ -1207,9 +1438,12 @@ dd {
     min-height: auto;
   }
 
-  .light-demo,
-  .history-story {
+  .light-demo {
     margin-top: 20px;
+  }
+
+  .history-story {
+    margin-top: 56px;
   }
 
   .compact {
@@ -1236,10 +1470,6 @@ dd {
   }
 
   .light-controls {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .story-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
