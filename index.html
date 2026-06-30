@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Image Steganography Lab</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23087f8c'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' font-family='Arial' font-weight='800' fill='white'%3ES%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css?v=story-time-1" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="side-nav" aria-label="Lesson navigation">
+        <a class="brand" href="#welcome" data-target="welcome" aria-label="Image Steganography Lab home">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>Stego Lab</span>
+        </a>
+
+        <nav class="lesson-nav">
+          <button class="nav-button active" type="button" data-target="welcome">
+            <span>Story Time</span>
+            <small>Strange hiding tricks</small>
+          </button>
+          <button class="nav-button" type="button" data-target="tutorial">
+            <span>Tutorial</span>
+            <small>Pixels, RGB, and hiding data</small>
+          </button>
+          <button class="nav-button" type="button" data-target="png-lab">
+            <span>PNG vs JPEG</span>
+            <small>Inspect image data</small>
+          </button>
+          <button class="nav-button" type="button" data-target="rgb-lab">
+            <span>RGB + Alpha</span>
+            <small>Compare color values</small>
+          </button>
+          <button class="nav-button" type="button" data-target="links">
+            <span>Links</span>
+            <small>Learn more</small>
+          </button>
+        </nav>
+
+        <p class="side-note">Use the buttons above to move through the lab.</p>
+      </aside>
+
+      <main class="workspace" id="top">
+        <section class="view active" data-view="welcome" aria-labelledby="page-title">
+          <div class="hero">
+            <div class="hero-copy">
+              <p class="small-label">Story Time</p>
+              <h1 id="page-title">Secrets hidden in plain sight</h1>
+              <p class="hero-text">
+                Steganography gets weird fast. Start with two stories, then use
+                the labs to see how hiding data works inside images.
+              </p>
+              <div class="hero-actions">
+                <button class="button primary" type="button" data-target="tutorial">Open tutorial</button>
+                <button class="button secondary" type="button" data-target="png-lab">Open first lab</button>
+              </div>
+            </div>
+
+            <div class="hero-panel" aria-label="Steganography explanation">
+              <h2>What is image steganography?</h2>
+              <p>
+                It is the practice of hiding secret data inside an image. The image
+                still looks normal, but its pixels or metadata may carry a message.
+              </p>
+              <div class="stego-flow" aria-hidden="true">
+                <div class="mini-picture">
+                  <span></span>
+                </div>
+                <div class="flow-arrow">+</div>
+                <div class="secret-box">1011</div>
+                <div class="flow-arrow">=</div>
+                <div class="pixel-picture"></div>
+              </div>
+            </div>
+          </div>
+
+          <section class="light-demo" id="lightDemo" data-light="white" aria-labelledby="light-demo-title">
+            <div class="light-demo-copy">
+              <p class="small-label">Story 1</p>
+              <h2 id="light-demo-title">Bulgarian Art Mafia</h2>
+              <p>
+                One picture can act like several pictures. Under white light it
+                looks like a noisy cover image. Under colored light, another
+                image jumps out.
+              </p>
+
+              <div class="physics-note">
+                <h3>Why physics makes this work</h3>
+                <p id="lightDescription">
+                  White light contains red, green, and blue light together. The colored
+                  ink reflects and absorbs those parts in different amounts, so the cover
+                  image looks like mixed noise.
+                </p>
+              </div>
+            </div>
+
+            <div class="light-demo-stage">
+              <button class="room-scene" type="button" id="lightImageButton" aria-label="Change light color">
+                <img class="room-backdrop" src="assets/lamp-room-demo.png" alt="" />
+                <span class="room-color-wash" aria-hidden="true"></span>
+                <span class="lamp-glow" aria-hidden="true"></span>
+                <span class="framed-photo" aria-hidden="true">
+                  <span class="light-image" id="lightImage"></span>
+                </span>
+              </button>
+
+              <div class="light-controls" role="group" aria-label="Choose light color">
+                <button class="light-choice active" type="button" data-light="white">White</button>
+                <button class="light-choice" type="button" data-light="blue">Blue</button>
+                <button class="light-choice" type="button" data-light="green">Green</button>
+                <button class="light-choice" type="button" data-light="red">Red</button>
+              </div>
+
+              <p class="light-readout" id="lightReadout">White light: the cover image hides the separate color-channel clues.</p>
+            </div>
+          </section>
+
+          <section class="history-story roman-story" aria-labelledby="roman-story-title">
+            <div class="story-copy">
+              <p class="small-label">Story 2</p>
+              <h2 id="roman-story-title">The Shaved Messenger Trick</h2>
+              <p>
+                A brutal old courier trick was to shave a slave messenger,
+                tattoo a message on the forehead, wait for hair to grow forward
+                and hide it, then send the person across enemy lines. At the
+                other end, the hair was lifted or trimmed back to read the
+                hidden message.
+              </p>
+              <p>
+                It is slow and cruel, but it shows the core idea clearly: hide
+                the message inside something ordinary, then reverse the cover
+                process to reveal it.
+              </p>
+            </div>
+            <div class="story-carousel" id="romanCarousel">
+              <div class="carousel-frame" aria-live="polite">
+                <img
+                  class="carousel-image"
+                  id="romanCarouselImage"
+                  src="assets/roman-message-shave.png"
+                  alt="Roman messenger with hair being cut short before a hidden message is added"
+                />
+              </div>
+              <div class="carousel-meta">
+                <strong id="romanCarouselStep">1 of 4: Shave</strong>
+                <p id="romanCarouselText">Make a place where the hidden message can be written.</p>
+              </div>
+              <div class="carousel-controls" aria-label="Roman story carousel controls">
+                <button class="button secondary" type="button" id="romanPrevButton">Before</button>
+                <div class="carousel-dots" aria-label="Choose story frame">
+                  <button class="carousel-dot active" type="button" data-roman-slide="0" aria-label="Show shave frame"></button>
+                  <button class="carousel-dot" type="button" data-roman-slide="1" aria-label="Show tattoo frame"></button>
+                  <button class="carousel-dot" type="button" data-roman-slide="2" aria-label="Show hide frame"></button>
+                  <button class="carousel-dot" type="button" data-roman-slide="3" aria-label="Show reveal frame"></button>
+                </div>
+                <button class="button primary" type="button" id="romanNextButton">Next</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" data-view="tutorial" aria-labelledby="tutorial-title">
+          <div class="section-heading">
+            <p class="small-label">Tutorial</p>
+            <h2 id="tutorial-title">Three ideas to learn first</h2>
+          </div>
+          <div class="lesson-grid">
+            <article class="lesson-card">
+              <span class="card-icon" aria-hidden="true">1</span>
+              <h3>Images are grids of pixels</h3>
+              <p>
+                Each pixel is a tiny square. The computer stores numbers for the
+                color of every pixel.
+              </p>
+            </article>
+            <article class="lesson-card">
+              <span class="card-icon" aria-hidden="true">2</span>
+              <h3>RGB values make color</h3>
+              <p>
+                Red, green, and blue channels usually use values from 0 to 255.
+                Alpha controls transparency.
+              </p>
+            </article>
+            <article class="lesson-card">
+              <span class="card-icon" aria-hidden="true">3</span>
+              <h3>Small changes can be hidden</h3>
+              <p>
+                Changing a color value by 1 often looks the same to our eyes, but
+                the number has changed.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" data-view="rgb-lab" aria-labelledby="rgb-lab-title">
+          <article class="lab">
+            <div class="lab-title-row">
+              <div>
+                <p class="small-label">Lab 2</p>
+                <h2 id="rgb-lab-title">RGB + Alpha Color Mixer</h2>
+              </div>
+              <span class="status-pill">Interactive</span>
+            </div>
+
+            <p class="lab-intro">
+              Create color drops and compare them side by side. Try values like
+              <strong>120, 200, 80</strong> and <strong>121, 200, 80</strong>.
+              They may look almost the same, but the stored numbers are different.
+            </p>
+
+            <div class="mixer-layout">
+              <form class="control-panel" id="colorForm">
+                <div class="channel red">
+                  <label for="redRange">Red</label>
+                  <input id="redRange" type="range" min="0" max="255" value="120" />
+                  <input id="redNumber" type="number" min="0" max="255" value="120" />
+                </div>
+                <div class="channel green">
+                  <label for="greenRange">Green</label>
+                  <input id="greenRange" type="range" min="0" max="255" value="200" />
+                  <input id="greenNumber" type="number" min="0" max="255" value="200" />
+                </div>
+                <div class="channel blue">
+                  <label for="blueRange">Blue</label>
+                  <input id="blueRange" type="range" min="0" max="255" value="80" />
+                  <input id="blueNumber" type="number" min="0" max="255" value="80" />
+                </div>
+                <div class="channel alpha">
+                  <label for="alphaRange">Alpha</label>
+                  <input id="alphaRange" type="range" min="0" max="255" value="255" />
+                  <input id="alphaNumber" type="number" min="0" max="255" value="255" />
+                </div>
+                <div class="form-actions">
+                  <button class="button primary" type="button" id="addDropButton">
+                    Add color drop
+                  </button>
+                  <button class="button secondary" type="button" id="nearTwinButton">
+                    Add near twin
+                  </button>
+                  <button class="icon-button" type="button" id="clearDropsButton" aria-label="Clear color drops" title="Clear color drops">
+                    x
+                  </button>
+                </div>
+              </form>
+
+              <div class="preview-panel">
+                <div class="checker-preview">
+                  <div id="currentPreview" class="current-preview"></div>
+                </div>
+                <dl class="value-list">
+                  <div>
+                    <dt>RGBA</dt>
+                    <dd id="rgbaValue"></dd>
+                  </div>
+                  <div>
+                    <dt>HEX</dt>
+                    <dd id="hexValue"></dd>
+                  </div>
+                  <div>
+                    <dt>Alpha percent</dt>
+                    <dd id="alphaPercent"></dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+
+            <div class="drop-board">
+              <div class="drop-board-header">
+                <h3>Saved color drops</h3>
+                <p>Use these to compare almost identical colors.</p>
+              </div>
+              <div id="dropList" class="drop-list" aria-live="polite"></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" data-view="png-lab" aria-labelledby="image-lab-title">
+          <article class="lab">
+            <div class="lab-title-row">
+              <div>
+                <p class="small-label">Lab 1</p>
+                <h2 id="image-lab-title">PNG vs JPEG Image Lab</h2>
+              </div>
+              <span class="status-pill">Interactive</span>
+            </div>
+
+            <div class="image-info-start">
+              <h3>What information can an image store?</h3>
+              <div class="info-grid">
+                <div><strong>Pixels</strong><span>Color numbers for each point in the image.</span></div>
+                <div><strong>Size</strong><span>Width, height, and total pixel count.</span></div>
+                <div><strong>Format</strong><span>PNG, JPEG, GIF, WebP, and more.</span></div>
+                <div><strong>Color channels</strong><span>RGB, grayscale, or RGBA with transparency.</span></div>
+                <div><strong>Metadata</strong><span>Camera data, software name, comments, time, or location.</span></div>
+                <div><strong>Compression</strong><span>How the file becomes smaller on disk.</span></div>
+              </div>
+            </div>
+
+            <div class="image-lab-layout">
+              <section class="image-side-panel" aria-label="Image controls and information">
+                <div class="upload-box">
+                  <h3>Choose an image</h3>
+                  <canvas id="sampleCanvas" width="420" height="260" aria-label="Sample image"></canvas>
+                  <label class="drop-zone" for="imageUpload" id="dropZone">
+                    <span>Click to choose an image</span>
+                    <small>or drag and drop PNG, JPEG, WebP, GIF, or BMP here</small>
+                  </label>
+                  <input id="imageUpload" class="file-input" type="file" accept="image/*,.png,.jpg,.jpeg,.jfif,.webp,.gif,.bmp" />
+                  <p id="uploadStatus" class="upload-status">No uploaded file yet.</p>
+                  <button class="button primary" type="button" id="useSampleButton">Use sample image</button>
+                </div>
+
+                <div class="data-box">
+                  <h3>Detected image information</h3>
+                  <dl id="imageFacts" class="fact-list"></dl>
+                </div>
+
+                <div class="data-box">
+                  <h3>Image properties and metadata</h3>
+                  <ul id="metadataList" class="metadata-list"></ul>
+                </div>
+              </section>
+
+              <section class="pixel-stage" aria-label="Pixel explorer">
+                <div class="stage-header">
+                  <div>
+                    <h3>Pixel grid explorer</h3>
+                    <p>Move over the image to inspect one pixel.</p>
+                  </div>
+                  <label class="quality-control" for="zoomSelect">
+                    Zoom
+                    <select id="zoomSelect">
+                      <option value="8">8x</option>
+                      <option value="12" selected>12x</option>
+                      <option value="16">16x</option>
+                      <option value="24">24x</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="canvas-wrap">
+                  <canvas id="mainCanvas" width="640" height="400"></canvas>
+                </div>
+                <div class="pixel-readout">
+                  <div id="pixelSwatch" class="pixel-swatch"></div>
+                  <dl class="value-list compact">
+                    <div><dt>X</dt><dd id="pixelX">0</dd></div>
+                    <div><dt>Y</dt><dd id="pixelY">0</dd></div>
+                    <div><dt>R</dt><dd id="pixelR">0</dd></div>
+                    <div><dt>G</dt><dd id="pixelG">0</dd></div>
+                    <div><dt>B</dt><dd id="pixelB">0</dd></div>
+                    <div><dt>A</dt><dd id="pixelA">255</dd></div>
+                  </dl>
+                </div>
+              </section>
+            </div>
+
+            <section class="compression-section" aria-label="Compression comparison">
+              <div class="stage-header">
+                <div>
+                  <h3>PNG vs JPEG compression</h3>
+                  <p>PNG keeps pixels exactly. JPEG throws away some detail to save space.</p>
+                </div>
+                <label class="quality-control" for="qualityRange">
+                  JPEG quality
+                  <input id="qualityRange" type="range" min="5" max="100" value="72" />
+                  <span id="qualityValue">72</span>
+                </label>
+              </div>
+              <div class="format-compare">
+                <div class="format-card">
+                  <h4>PNG</h4>
+                  <canvas id="pngCanvas" width="320" height="200"></canvas>
+                  <p id="pngSize">Size: calculating...</p>
+                  <p>Best for transparency, sharp edges, screenshots, and exact quality.</p>
+                </div>
+                <div class="format-card">
+                  <h4>JPEG</h4>
+                  <img id="jpegPreview" alt="JPEG preview" />
+                  <p id="jpegSize">Size: calculating...</p>
+                  <p>Best for photos when smaller file size matters more than exact pixels.</p>
+                </div>
+                <div class="format-card difference-card">
+                  <h4>What changed?</h4>
+                  <p id="sizeDifference">Move the quality slider to compare.</p>
+                  <p>
+                    JPEG also cannot store transparency. If an image has alpha,
+                    it must be flattened onto a background first.
+                  </p>
+                </div>
+              </div>
+            </section>
+          </article>
+        </section>
+
+        <section class="view" data-view="links" aria-labelledby="links-title">
+          <div class="section-heading">
+            <p class="small-label">Links</p>
+            <h2 id="links-title">Helpful places to learn more</h2>
+          </div>
+          <div class="link-list">
+            <a href="https://www.w3schools.com/colors/colors_rgb.asp" target="_blank" rel="noreferrer">RGB color values</a>
+            <a href="https://developer.mozilla.org/en-US/docs/Web/Media/Formats/Image_types" target="_blank" rel="noreferrer">Common image formats</a>
+            <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/canvas" target="_blank" rel="noreferrer">HTML canvas basics</a>
+            <a href="https://en.wikipedia.org/wiki/Steganography" target="_blank" rel="noreferrer">Steganography overview</a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="script.js?v=story-time-1"></script>
+  </body>
+</html>
