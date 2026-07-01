@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0" />
     <title>Image Steganography Lab</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23087f8c'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' font-family='Arial' font-weight='800' fill='white'%3ES%3C/text%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="styles.css?v=challenge-labels-1" />
+    <link rel="stylesheet" href="styles.css?v=extra-challenges-1" />
   </head>
   <body>
     <div class="app-shell">
@@ -487,6 +487,37 @@
                 <p id="encoderStatus" class="upload-status">No encoded image yet.</p>
                 <a id="downloadStegoLink" class="button secondary full-button disabled-link" href="#" download="stego-artifact.png">Download stego PNG</a>
               </section>
+
+              <section class="kit-card" aria-labelledby="crop-helper-title">
+                <div class="tool-heading">
+                  <p class="small-label">Tool 6</p>
+                  <h3 id="crop-helper-title">Crop Helper</h3>
+                </div>
+                <div class="crop-controls">
+                  <label>X <input id="cropX" type="number" min="0" value="0" /></label>
+                  <label>Y <input id="cropY" type="number" min="0" value="0" /></label>
+                  <label>W <input id="cropW" type="number" min="1" value="220" /></label>
+                  <label>H <input id="cropH" type="number" min="1" value="220" /></label>
+                </div>
+                <button class="button primary full-button" type="button" id="makeCropButton">Make crop</button>
+                <canvas id="cropCanvas" width="220" height="220" aria-label="Cropped artifact region"></canvas>
+                <a id="downloadCropLink" class="button secondary full-button disabled-link" href="#" download="artifact-crop.png">Download crop</a>
+              </section>
+
+              <section class="kit-card" aria-labelledby="cipher-tool-title">
+                <div class="tool-heading">
+                  <p class="small-label">Tool 7</p>
+                  <h3 id="cipher-tool-title">Caesar Decoder</h3>
+                </div>
+                <label class="field-label" for="cipherInput">Cipher text</label>
+                <textarea id="cipherInput" rows="3" maxlength="180">mshn{jpwoly_mvbuk}</textarea>
+                <label class="quality-control" for="cipherShift">
+                  Shift back
+                  <input id="cipherShift" type="number" min="0" max="25" value="7" />
+                </label>
+                <button class="button primary full-button" type="button" id="decodeCipherButton">Decode</button>
+                <pre id="cipherOutput" class="tool-output">No decode yet.</pre>
+              </section>
             </div>
           </article>
         </section>
@@ -508,7 +539,7 @@
 
             <div class="trial-progress-card" aria-live="polite">
               <strong>Challenge progress</strong>
-              <span id="progressSummary">0 of 4 stages completed</span>
+              <span id="progressSummary">0 of 7 stages completed</span>
               <div class="progress-track"><span id="progressBar"></span></div>
               <small>Screenshot this card after solving.</small>
             </div>
@@ -520,7 +551,7 @@
                   <p class="small-label">Puzzle #1</p>
                   <h3>The Librarian's Note</h3>
                   <p>The picture is quiet, but its margins are not.</p>
-                  <a class="button primary select-puzzle" href="index.html?v=challenge-labels-1&amp;artifact=assets%2Ftrial-librarian-note.png&amp;name=The%20Librarian%27s%20Note#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #1</a>
+                  <a class="button primary select-puzzle" href="index.html?v=extra-challenges-1&amp;artifact=assets%2Ftrial-librarian-note.png&amp;name=The%20Librarian%27s%20Note#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #1</a>
                   <label class="field-label" for="trialOneFlag">Submit flag</label>
                   <input id="trialOneFlag" class="flag-input" type="text" placeholder="flag{...}" />
                   <button class="button primary check-flag" type="button">Check flag</button>
@@ -534,7 +565,7 @@
                   <p class="small-label">Puzzle #2</p>
                   <h3>The Red Lantern</h3>
                   <p>A lantern hangs in the archive. It glows only for the right color.</p>
-                  <a class="button primary select-puzzle" href="index.html?v=challenge-labels-1&amp;artifact=assets%2Ftrial-red-lantern.png&amp;name=The%20Red%20Lantern#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #2</a>
+                  <a class="button primary select-puzzle" href="index.html?v=extra-challenges-1&amp;artifact=assets%2Ftrial-red-lantern.png&amp;name=The%20Red%20Lantern#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #2</a>
                   <label class="field-label" for="trialTwoFlag">Submit flag</label>
                   <input id="trialTwoFlag" class="flag-input" type="text" placeholder="flag{...}" />
                   <button class="button primary check-flag" type="button">Check flag</button>
@@ -548,7 +579,7 @@
                   <p class="small-label">Puzzle #3</p>
                   <h3>The Three-Color Door</h3>
                   <p>The red gem speaks first. The blue gem answers. The green gem keeps interrupting.</p>
-                  <a class="button primary select-puzzle" href="index.html?v=challenge-labels-1&amp;artifact=assets%2Ftrial-three-color-door.png%3Fv%3Dred-blue-1&amp;name=The%20Three-Color%20Door#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #3</a>
+                  <a class="button primary select-puzzle" href="index.html?v=extra-challenges-1&amp;artifact=assets%2Ftrial-three-color-door.png%3Fv%3Dred-blue-1&amp;name=The%20Three-Color%20Door#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #3</a>
                   <label class="field-label" for="trialThreeFlag">Submit flag</label>
                   <input id="trialThreeFlag" class="flag-input" type="text" placeholder="flag{...}" />
                   <button class="button primary check-flag" type="button">Check flag</button>
@@ -562,9 +593,51 @@
                   <p class="small-label">Puzzle #4</p>
                   <h3>Microsoft Puzzle</h3>
                   <p>The wall is too large to trust at normal size. Search the dust near the lower-right stones.</p>
-                  <a class="button primary select-puzzle" href="index.html?v=challenge-labels-1&amp;artifact=assets%2Ftrial-microsoft-puzzle.png&amp;name=Microsoft%20Puzzle#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #4</a>
+                  <a class="button primary select-puzzle" href="index.html?v=extra-challenges-1&amp;artifact=assets%2Ftrial-microsoft-puzzle.png&amp;name=Microsoft%20Puzzle#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #4</a>
                   <label class="field-label" for="trialFourFlag">Submit flag</label>
                   <input id="trialFourFlag" class="flag-input" type="text" placeholder="flag{...}" />
+                  <button class="button primary check-flag" type="button">Check flag</button>
+                  <p class="trial-result">Awaiting answer.</p>
+                </div>
+              </article>
+
+              <article class="trial-card" data-puzzle-id="puzzle-5-qr" data-flag="flag{crop_the_square}">
+                <img src="assets/trial-qr-crop.png" alt="QR Code Inside Image challenge artifact" />
+                <div class="trial-body">
+                  <p class="small-label">Puzzle #5</p>
+                  <h3>QR Code Inside Image</h3>
+                  <p>A square hides in the noticeboard corner. Crop it cleanly before asking it to speak.</p>
+                  <a class="button primary select-puzzle" href="index.html?v=extra-challenges-1&amp;artifact=assets%2Ftrial-qr-crop.png&amp;name=QR%20Code%20Inside%20Image#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #5</a>
+                  <label class="field-label" for="trialFiveFlag">Submit flag</label>
+                  <input id="trialFiveFlag" class="flag-input" type="text" placeholder="flag{...}" />
+                  <button class="button primary check-flag" type="button">Check flag</button>
+                  <p class="trial-result">Awaiting answer.</p>
+                </div>
+              </article>
+
+              <article class="trial-card" data-puzzle-id="puzzle-6-sum" data-flag="flag{175}">
+                <img src="assets/trial-rgb-sum-lock.png?v=blocks-2" alt="RGB Sum Lock challenge artifact" />
+                <div class="trial-body">
+                  <p class="small-label">Puzzle #6</p>
+                  <h3>RGB Sum Lock</h3>
+                  <p>The margin gives the rule. Every color path gives a number. Add them all.</p>
+                  <a class="button primary select-puzzle" href="index.html?v=extra-challenges-1&amp;artifact=assets%2Ftrial-rgb-sum-lock.png%3Fv%3Dblocks-2&amp;name=RGB%20Sum%20Lock#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #6</a>
+                  <label class="field-label" for="trialSixFlag">Submit flag</label>
+                  <input id="trialSixFlag" class="flag-input" type="text" placeholder="flag{...}" />
+                  <button class="button primary check-flag" type="button">Check flag</button>
+                  <p class="trial-result">Awaiting answer.</p>
+                </div>
+              </article>
+
+              <article class="trial-card" data-puzzle-id="puzzle-7-cipher" data-flag="flag{cipher_found}">
+                <img src="assets/trial-cipher-postcard.png" alt="Cipher Postcard challenge artifact" />
+                <div class="trial-body">
+                  <p class="small-label">Puzzle #7</p>
+                  <h3>Cryptography + Steganography</h3>
+                  <p>The whisper is hidden first, then locked. Find the text, then shift it back.</p>
+                  <a class="button primary select-puzzle" href="index.html?v=extra-challenges-1&amp;artifact=assets%2Ftrial-cipher-postcard.png&amp;name=Cipher%20Postcard#detective-kit" target="_blank" rel="noreferrer">Select Puzzle #7</a>
+                  <label class="field-label" for="trialSevenFlag">Submit flag</label>
+                  <input id="trialSevenFlag" class="flag-input" type="text" placeholder="flag{...}" />
                   <button class="button primary check-flag" type="button">Check flag</button>
                   <p class="trial-result">Awaiting answer.</p>
                 </div>
@@ -576,6 +649,6 @@
       </main>
     </div>
 
-    <script src="script.js?v=challenge-labels-1"></script>
+    <script src="script.js?v=extra-challenges-1"></script>
   </body>
 </html>

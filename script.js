@@ -1110,6 +1110,33 @@ function bitsToByte(bits) {
   return bits.reduce((value, bit) => (value << 1) | bit, 0);
 }
 
+function decodeBitsAt(bits, bitOffset) {
+  if (bits.length < bitOffset + 32) return null;
+  const length = bitsToByte(bits.slice(bitOffset, bitOffset + 8)) * 16777216
+    + bitsToByte(bits.slice(bitOffset + 8, bitOffset + 16)) * 65536
+    + bitsToByte(bits.slice(bitOffset + 16, bitOffset + 24)) * 256
+    + bitsToByte(bits.slice(bitOffset + 24, bitOffset + 32));
+
+  if (length <= 0 || length > 5000 || bits.length < bitOffset + 32 + length * 8) {
+    return null;
+  }
+
+  const bytes = [];
+  for (let byteIndex = 0; byteIndex < length; byteIndex += 1) {
+    const start = bitOffset + 32 + byteIndex * 8;
+    bytes.push(bitsToByte(bits.slice(start, start + 8)));
+  }
+
+  const text = new TextDecoder().decode(new Uint8Array(bytes)).replace(/\0/g, "").trim();
+  return /[ -~]{3,}/.test(text) ? text : null;
+}
+
+function isStrongWhisper(text) {
+  return /^flag\{[a-z0-9_]+\}$/i.test(text)
+    || /^value=\d+$/i.test(text)
+    || /^[a-z]+\{[a-z0-9_]+\}$/i.test(text);
+}
+
 function readLsbMessage(mode) {
   const source = getImageDataFromCurrentImage();
   if (!source) return { ok: false, message: "No artifact loaded." };
@@ -1125,26 +1152,17 @@ function readLsbMessage(mode) {
   }
 
   if (bits.length < 32) return { ok: false, message: "This artifact is too small to scan." };
-  const length = bitsToByte(bits.slice(0, 8)) * 16777216
-    + bitsToByte(bits.slice(8, 16)) * 65536
-    + bitsToByte(bits.slice(16, 24)) * 256
-    + bitsToByte(bits.slice(24, 32));
-
-  if (length <= 0 || length > 5000 || bits.length < 32 + length * 8) {
-    return { ok: false, message: "Only static here. Try another color path." };
+  const pixelStep = 4096;
+  const maxPixelCount = Math.floor(data.length / 4);
+  let fallback = null;
+  for (let pixelOffset = 0; pixelOffset < maxPixelCount; pixelOffset += pixelStep) {
+    const bitOffset = pixelOffset * channelsToRead.length;
+    const text = decodeBitsAt(bits, bitOffset);
+    if (text && isStrongWhisper(text)) return { ok: true, message: text };
+    if (text && !fallback) fallback = text;
   }
-
-  const bytes = [];
-  for (let byteIndex = 0; byteIndex < length; byteIndex += 1) {
-    const start = 32 + byteIndex * 8;
-    bytes.push(bitsToByte(bits.slice(start, start + 8)));
-  }
-
-  const text = new TextDecoder().decode(new Uint8Array(bytes)).replace(/\0/g, "").trim();
-  if (!/[ -~]{3,}/.test(text)) {
-    return { ok: false, message: "The whisper is not readable yet. Try another setting." };
-  }
-  return { ok: true, message: text };
+  if (fallback) return { ok: true, message: fallback };
+  return { ok: false, message: "Only static here. Try another color path." };
 }
 
 function encodeLsbMessage(message, mode) {
@@ -1279,6 +1297,36 @@ function updateKitPixelReadout(event) {
   drawKitCursor(imageState.kitLensX, imageState.kitLensY);
 }
 
+function makeCrop() {
+  const source = getImageDataFromCurrentImage();
+  const canvas = $("#cropCanvas");
+  if (!source || !canvas) return { ok: false, message: "No artifact loaded." };
+
+  const x = Math.max(0, Number.parseInt($("#cropX").value, 10) || 0);
+  const y = Math.max(0, Number.parseInt($("#cropY").value, 10) || 0);
+  const width = Math.max(1, Number.parseInt($("#cropW").value, 10) || 1);
+  const height = Math.max(1, Number.parseInt($("#cropH").value, 10) || 1);
+  const cropWidth = Math.min(width, source.canvas.width - x);
+  const cropHeight = Math.min(height, source.canvas.height - y);
+  if (cropWidth <= 0 || cropHeight <= 0) return { ok: false, message: "Crop is outside the image." };
+
+  canvas.width = cropWidth;
+  canvas.height = cropHeight;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(source.canvas, x, y, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
+  return { ok: true, canvas };
+}
+
+function decodeCaesar(text, shift) {
+  return text.split("").map((char) => {
+    const code = char.charCodeAt(0);
+    if (code >= 97 && code <= 122) return String.fromCharCode(((code - 97 - shift + 26) % 26) + 97);
+    if (code >= 65 && code <= 90) return String.fromCharCode(((code - 65 - shift + 26) % 26) + 65);
+    return char;
+  }).join("");
+}
+
 function setupKit() {
   const kitInput = $("#kitImageUpload");
   if (!kitInput) return;
@@ -1334,6 +1382,24 @@ function setupKit() {
     $("#scannerOutput").textContent = result.ok
       ? `Listening through ${channelLabel}...\nMessage found:\n${result.message}`
       : `Listening through ${channelLabel}...\n${result.message}`;
+  });
+
+  $("#makeCropButton").addEventListener("click", () => {
+    const result = makeCrop();
+    const link = $("#downloadCropLink");
+    if (!result.ok) {
+      link.classList.add("disabled-link");
+      return;
+    }
+    result.canvas.toBlob((blob) => {
+      link.href = URL.createObjectURL(blob);
+      link.classList.remove("disabled-link");
+    }, "image/png");
+  });
+
+  $("#decodeCipherButton").addEventListener("click", () => {
+    const shift = Math.max(0, Math.min(25, Number.parseInt($("#cipherShift").value, 10) || 0));
+    $("#cipherOutput").textContent = decodeCaesar($("#cipherInput").value, shift);
   });
 
   $("#encodeButton").addEventListener("click", () => {

@@ -1258,7 +1258,8 @@ dd {
 }
 
 #kitCanvas,
-#kitZoomCanvas {
+#kitZoomCanvas,
+#cropCanvas {
   display: block;
   width: 100%;
   border: 1px solid var(--line);
@@ -1273,6 +1274,33 @@ dd {
 #kitZoomCanvas {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+
+#cropCanvas {
+  min-height: 180px;
+  margin-top: 12px;
+  object-fit: contain;
+}
+
+.crop-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.crop-controls label {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+.crop-controls input,
+#cipherShift {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
 }
 
 .lens-controls {
@@ -1530,6 +1558,10 @@ textarea {
   }
 
   .light-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .crop-controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
