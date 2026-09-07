@@ -115,11 +115,7 @@ function syncChannel(name, value) {
   renderColorPreview();
 }
 
-function renderColorPreview() {
-  $("#currentPreview").style.background = currentRgba();
-  $("#rgbaValue").textContent = currentRgba();
-  $("#hexValue").textContent = currentHex();
-  $("#alphaPercent").textContent = `${Math.round((colorState.alpha / 255) * 100)}%`;
+f
 }
 
 function addDrop(label = `Drop ${colorState.drops.length + 1}`) {
